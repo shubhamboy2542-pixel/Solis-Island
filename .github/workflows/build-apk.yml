@@ -1,3 +1,4 @@
+
 name: Build Solis Island APK
 
 on:
@@ -6,26 +7,34 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract game
         run: |
           mkdir solis-source
           unzip -q solis-island-dec-19-2026-5-02-03-pm.zip -d solis-source
 
-      - name: Build game
+      - name: Install dependencies and sync
         working-directory: solis-source
         run: |
           npm install
@@ -37,7 +46,10 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: solis-island-debug-apk
           path: solis-source/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          
